@@ -8,7 +8,7 @@ using System.Text;
 /// <summary>Runs the menu and manages creation, editing, saving, and loading of the current plan.</summary>
 public class Options
 {
-    private const string Menu = "    1. Create a week\n    2. Resume a week\n    3. Save the current plan in a file\n    4. Load a file\n    5. Exit\nEnter a number from the options.";
+    private const string Menu = "    1. Create a week\n    2. Resume a week\n    3. Add a meal\n    4. Save the current plan in a file\n    5. Load a file\n    6. Exit\nEnter a number from the options.";
     private Plan currentPlan = new Plan();
     private bool running = true;
 
@@ -37,9 +37,10 @@ public class Options
                     {
                         case "1": CreateWeek(); notValid = false; break;
                         case "2": ResumeWeek(); notValid = false; break;
-                        case "3": SaveIntoFile(); notValid = false; break;
-                        case "4": LoadFile(); notValid = false; break;
-                        case "5": running = false; notValid = false; break;
+                        case "3": AddMeal(); notValid = false; break;
+                        case "4": SaveIntoFile(); notValid = false; break;
+                        case "5": LoadFile(); notValid = false; break;
+                        case "6": running = false; notValid = false; break;
                         // As in Java, unrecognized main-menu input silently retries.
                     }
                 }
@@ -172,5 +173,23 @@ public class Options
             plan.AddWeek(week);
         }
         return plan;
+    }
+
+    /// <summary>Adds a new meal to the plan.</summary>
+    public void AddMeal()
+    {
+        Console.WriteLine("Let's add a new meal to the plan!\nWhat is the name of the meal?");
+        string name = ReadInput().Trim();
+        Console.WriteLine("What is the cost of the meal?");
+        double cost = double.Parse(ReadInput(), NumberStyles.Float, CultureInfo.InvariantCulture);
+        Console.WriteLine("What are the ingredients of the meal?");
+        string ingredients = ReadInput().Trim();
+        Console.WriteLine("What is the nutritional information of the meal?");
+        string nutritionalInformation = ReadInput().Trim();
+        Console.WriteLine("What is the description of the meal?");
+        string description = ReadInput().Trim();
+        Meal newMeal = new Meal(name, cost, ingredients, nutritionalInformation, description);
+        currentPlan.AddMeal(newMeal);
+        Console.WriteLine("The meal has been added to the plan.");
     }
 }

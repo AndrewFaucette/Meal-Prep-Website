@@ -40,6 +40,9 @@ public class Week
     /// <summary>Returns the day at a zero-based index (Monday is 0); invalid indices throw.</summary>
     public Day GetDay(int i) => days[i];
 
+    /// <summary>Returns the actual mutable day list, matching the Java API.</summary>
+    public List<Day> GetDays() => days;
+
     /// <summary>Replaces the planned budget for the zero-based day index. The Budget reference is shared.</summary>
     public void SetDailyBudget(int day, Budget amount) => days[day].SetBudget(amount);
 
@@ -294,7 +297,7 @@ public class Week
             string response = Options.ReadInput().Trim();
             if (string.Equals(response, "y", StringComparison.OrdinalIgnoreCase))
             {
-                Console.WriteLine("Perfect! Planning is done.");
+                Console.WriteLine("Perfect!");
                 plan.AddWeek(this);
                 planComplete = true;
                 return true;
@@ -314,7 +317,8 @@ public class Week
         string format = "";
         foreach (Day day in days)
             format += "    " + (days.IndexOf(day) + 1) + ". " + day.GetName() + ": "
-                + day.GetSpent().StringFormat() + "/" + day.GetPlannedBudget().StringFormat() + "\n";
+                + day.GetSpent().StringFormat() + "/"
+                + day.GetPlannedBudget().StringFormat() + " " + day.GetPlannedMeal().GetName() + "\n";
         Console.WriteLine(format);
     }
 

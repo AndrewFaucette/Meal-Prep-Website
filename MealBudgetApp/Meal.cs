@@ -18,7 +18,7 @@ public class Meal
     private String Time;
 
     /// <summary>Creates a meal with the specified cost.</summary>
-    public Meal(String name, int amount, String ingredients, String nutritionalInformation, String description = "", String instructions = "", String author = "", String category = "", String time = "")
+    public Meal(String name, int amount, String ingredients, String nutritionalInformation = "", String description = "", String instructions = "", String author = "", String category = "", String time = "")
     {
         this.name = name;
         this.cost = amount;
@@ -32,7 +32,7 @@ public class Meal
     }
 
     /// <summary>Creates a meal with the specified cost, flooring it to two decimal places.</summary>
-    public Meal(String name, double amount, String ingredients, String nutritionalInformation, String description = "", String instructions = "", String author = "", String category = "", String time = "")
+    public Meal(String name, double amount, String ingredients, String nutritionalInformation = "", String description = "", String instructions = "", String author = "", String category = "", String time = "")
     {
         this.name = name;
         this.cost = Math.Floor(amount * 100) / 100;

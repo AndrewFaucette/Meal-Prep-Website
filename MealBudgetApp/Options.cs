@@ -76,6 +76,33 @@ public class Options
                 Console.WriteLine("Error. Enter a valid number.");
             }
         }
+        Console.WriteLine("Let's add meals to your plan.");
+        foreach (Day day in newWeek.GetDays())
+        {
+            bool mealNotValid = true;
+            while (mealNotValid)
+            {
+                try
+                {
+                    currentPlan.DisplayAllMeals();
+                    Console.WriteLine("Choose a meal for " + day.GetName() + ". Enter a valid integer number (enter 0 to not add a meal to this day).");
+                    int mealChoice = ReadInteger();
+                    if (mealChoice != 0)
+                    {
+                        day.SetMeal(currentPlan.GetMeal(mealChoice - 1));
+                    }
+                    else
+                    {
+                        Console.WriteLine("No meal added for " + day.GetName() + ".");
+                    }
+                    mealNotValid = false;
+                }
+                catch (Exception e) when (e is not EndOfStreamException)
+                {
+                    Console.WriteLine("Error. Enter a valid number.");
+                }
+            }
+        }
     }
 
     /// <summary>Prompts for a one-based week and day, then adds to or replaces that day's budget.</summary>
@@ -107,6 +134,9 @@ public class Options
                         day.SetBudget(ReadInteger());
                         Console.WriteLine("Budget reset." + day.GetName() + ": " + day.GetPlannedBudget().StringFormat());
                         notDone = false;
+                        break;
+                    default:
+                        Console.WriteLine("Please choose 1 or 2.");
                         break;
                 }
             }
@@ -179,17 +209,40 @@ public class Options
     public void AddMeal()
     {
         Console.WriteLine("Let's add a new meal to the plan!\nWhat is the name of the meal?");
-        string name = ReadInput().Trim();
+        string name = ReadRequiredText();
+
         Console.WriteLine("What is the cost of the meal?");
-        double cost = double.Parse(ReadInput(), NumberStyles.Float, CultureInfo.InvariantCulture);
+        double cost;
+        while (!double.TryParse(ReadInput().Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out cost)
+            || double.IsNaN(cost) || double.IsInfinity(cost) || cost < 0)
+        {
+            Console.WriteLine("Please enter a valid non-negative cost.");
+        }
+
         Console.WriteLine("What are the ingredients of the meal?");
-        string ingredients = ReadInput().Trim();
+        string ingredients = ReadRequiredText();
+
         Console.WriteLine("What is the nutritional information of the meal?");
-        string nutritionalInformation = ReadInput().Trim();
+        string nutritionalInformation = ReadRequiredText();
+
         Console.WriteLine("What is the description of the meal?");
-        string description = ReadInput().Trim();
+        string description = ReadRequiredText();
+
         Meal newMeal = new Meal(name, cost, ingredients, nutritionalInformation, description);
         currentPlan.AddMeal(newMeal);
         Console.WriteLine("The meal has been added to the plan.");
+    }
+
+    /// <summary>Reads a required text value, repeating until the user enters non-whitespace text.</summary>
+    private static string ReadRequiredText()
+    {
+        while (true)
+        {
+            string value = ReadInput().Trim();
+            if (value.Length > 0)
+                return value;
+
+            Console.WriteLine("This field cannot be empty. Please enter a value.");
+        }
     }
 }

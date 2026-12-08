@@ -5,9 +5,9 @@
   "type": "module",
   "engines": { "node": ">=24" },
   "scripts": {
-    "start": "node --env-file=.env server.js",
-    "dev": "node --watch --env-file=.env server.js",
-    "test": "node --test --test-isolation=none app.test.js"
+  "start": "node --env-file-if-exists=.env server.js",
+  "dev": "node --watch --env-file-if-exists=.env server.js",    
+  "test": "node --test --test-isolation=none app.test.js"
   },
   "dependencies": {
     "express": "5.3.0",

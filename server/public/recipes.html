@@ -58,53 +58,6 @@
     </section>
   </main>
   <footer class="shell"><span>© 2026 CampusBite</span><span>Built for campus life · Made with good intentions</span></footer>
-  <script>
-    const search = document.getElementById('search');
-    const cards = [...document.querySelectorAll('.recipe-card')];
-    const filters = [...document.querySelectorAll('.filter')];
-    const empty = document.getElementById('empty');
-    let activeFilter = 'all';
-    function updateRecipes() {
-      const query = search.value.toLowerCase().trim();
-      let visible = 0;
-      cards.forEach(card => {
-        const matchesSearch = card.dataset.search.includes(query);
-        const matchesFilter = activeFilter === 'all' || card.dataset.category.includes(activeFilter);
-        const show = matchesSearch && matchesFilter;
-        card.style.display = show ? 'flex' : 'none';
-        if (show) visible++;
-      });
-      empty.classList.toggle('show', visible === 0);
-    }
-    search.addEventListener('input', updateRecipes);
-    filters.forEach(filter => filter.addEventListener('click', () => {
-      filters.forEach(item => item.classList.remove('active'));
-      filter.classList.add('active');
-      activeFilter = filter.dataset.filter;
-      updateRecipes();
-    }));
-    document.querySelectorAll('.heart').forEach(button => button.addEventListener('click', () => {
-      button.textContent = button.textContent === '♡' ? '♥' : '♡';
-    }));
-    document.getElementById('shareForm').addEventListener('submit', event => {
-      event.preventDefault();
-      const name = document.getElementById('recipeName').value.trim();
-      const author = document.getElementById('recipeAuthor').value.trim();
-      const category = document.getElementById('recipeCategory').value;
-      const time = document.getElementById('recipeTime').value.trim();
-      const description = document.getElementById('recipeDescription').value.trim();
-      const card = document.createElement('article');
-      card.className = 'recipe-card';
-      card.dataset.category = category;
-      card.dataset.search = (name + ' ' + description + ' ' + category).toLowerCase();
-      card.innerHTML = '<div class="recipe-top"><span class="food-emoji">🍽️</span><button class="heart" aria-label="Save ' + escapeHTML(name) + '">♡</button></div><h3>' + escapeHTML(name) + '</h3><p>' + escapeHTML(description) + '</p><div class="recipe-meta"><span class="tag">' + escapeHTML(category) + '</span></div><div class="recipe-footer"><span>by ' + escapeHTML(author) + ' · Community</span><span>' + escapeHTML(time) + '</span></div>';
-      document.getElementById('recipeGrid').prepend(card);
-      card.querySelector('.heart').addEventListener('click', event => { event.currentTarget.textContent = event.currentTarget.textContent === '♡' ? '♥' : '♡'; });
-      event.target.reset();
-      document.getElementById('formMessage').classList.add('show');
-      updateRecipes();
-    });
-    function escapeHTML(value) { return value.replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character])); }
-  </script>
+  <script type="module" src="/js/recipes-api.js"></script>
 </body>
 </html>

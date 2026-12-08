@@ -33,7 +33,7 @@ try {
   await db.collection('weeks').createIndex({ userId: 1, _id: 1 });
   await db.collection('recipes').createIndex({ userId: 1, _id: 1 });
   const app = createApp(db);
-  server = app.listen(Number(PORT), '127.0.0.1');
+  server = app.listen(Number(PORT), process.env.HOST || "0.0.0.0");
   await new Promise((resolve, reject) => {
     server.once('listening', resolve);
     server.once('error', reject);

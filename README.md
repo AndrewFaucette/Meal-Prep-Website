@@ -12,7 +12,7 @@ This is a Meal Plan Budget Tracker that can allow students to build a budget and
 
 Frontend: HTML, CSS, JavaScript, TypeScript
 Backend: C#
-Database: MongoDB
+Database: MongoDB Atlas, Render
 
 ## Software Features
 

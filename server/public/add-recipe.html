@@ -60,55 +60,6 @@
   </main>
   <footer class="shell"><span>© 2026 CampusBite</span><span>Built for campus life · Made with good intentions</span></footer>
 
-  <script>
-    const form = document.getElementById('recipe-form');
-    const status = document.getElementById('status');
-    const previewEmpty = document.getElementById('preview-empty');
-    const previewCard = document.getElementById('preview-card');
-    const fields = {
-      name: document.getElementById('recipe-name'), author: document.getElementById('author'), category: document.getElementById('category'),
-      cost: document.getElementById('cost'), time: document.getElementById('time'), description: document.getElementById('description')
-    };
-    const preview = {
-      name: document.getElementById('preview-name'), author: document.getElementById('preview-author'), category: document.getElementById('preview-category'),
-      cost: document.getElementById('preview-cost'), time: document.getElementById('preview-time'), description: document.getElementById('preview-description')
-    };
-
-    function escapeHTML(value) { return String(value).replace(/[&<>'"]/g, character => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[character])); }
-    function updatePreview() {
-      const hasContent = Object.values(fields).some(field => field.value.trim());
-      previewEmpty.hidden = hasContent;
-      previewCard.hidden = !hasContent;
-      preview.name.textContent = fields.name.value.trim() || 'Recipe name';
-      preview.author.textContent = fields.author.value.trim() || 'you';
-      preview.category.textContent = fields.category.value || 'Category';
-      preview.cost.textContent = fields.cost.value ? `~$${Number(fields.cost.value).toFixed(2)} / serving` : '~$0 / serving';
-      preview.time.textContent = fields.time.value.trim() || '15 min';
-      preview.description.textContent = fields.description.value.trim() || 'A short description will appear here.';
-    }
-    Object.values(fields).forEach(field => field.addEventListener('input', updatePreview));
-    function addRow(listId, placeholder) {
-      const row = document.createElement('div'); row.className = 'list-row';
-      const input = document.createElement('input'); input.name = listId === 'ingredients' ? 'ingredient' : 'step'; input.type = 'text'; input.placeholder = placeholder; input.required = true;
-      const remove = document.createElement('button'); remove.className = 'remove-row'; remove.type = 'button'; remove.setAttribute('aria-label', `Remove ${listId === 'ingredients' ? 'ingredient' : 'step'}`); remove.textContent = '×';
-      row.append(input, remove); document.getElementById(listId).append(row);
-    }
-    document.querySelectorAll('.add-row').forEach(button => button.addEventListener('click', () => addRow(button.dataset.list, button.dataset.placeholder)));
-    document.addEventListener('click', event => { if (event.target.matches('.remove-row')) { const rows = event.target.closest('[id]')?.querySelectorAll('.list-row'); if (rows && rows.length > 1) event.target.closest('.list-row').remove(); } });
-    form.addEventListener('submit', event => {
-      event.preventDefault();
-      let valid = true;
-      form.querySelectorAll('[required]').forEach(input => { const empty = !input.value.trim(); input.classList.toggle('invalid', empty); if (empty) valid = false; });
-      if (!valid) { form.querySelector('.invalid')?.focus(); status.textContent = 'Please complete the highlighted fields.'; status.style.color = 'var(--coral)'; status.classList.add('show'); return; }
-      const data = Object.fromEntries(new FormData(form));
-      data.ingredients = [...form.querySelectorAll('[name="ingredient"]')].map(input => input.value.trim()).filter(Boolean);
-      data.steps = [...form.querySelectorAll('[name="step"]')].map(input => input.value.trim()).filter(Boolean);
-      localStorage.setItem('campusBiteDraftRecipe', JSON.stringify(data));
-      status.textContent = 'Saved! Your recipe is ready for the community board ✨'; status.style.color = 'var(--green)'; status.classList.add('show');
-    });
-    form.addEventListener('reset', () => { window.setTimeout(() => { form.querySelectorAll('.invalid').forEach(input => input.classList.remove('invalid')); status.classList.remove('show'); updatePreview(); }, 0); });
-    const saved = localStorage.getItem('campusBiteDraftRecipe');
-    if (saved) { try { const data = JSON.parse(saved); Object.entries(fields).forEach(([key, field]) => { if (data[key] !== undefined) field.value = data[key]; }); updatePreview(); } catch (error) { localStorage.removeItem('campusBiteDraftRecipe'); } }
-  </script>
+  <script type="module" src="/js/add-recipe-api.js"></script>
 </body>
 </html>

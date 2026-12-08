@@ -50,24 +50,75 @@ export function createApp(db) {
   app.disable('x-powered-by');
   // Loopback binding alone does not stop a hostile website from targeting a
   // local server. Check Host (DNS rebinding) and browser origin before parsing.
-  app.use((req, res, next) => {
-    res.set('X-Content-Type-Options', 'nosniff');
-    res.set('Referrer-Policy', 'same-origin');
-    const host = req.get('host') ?? '';
-    if (!/^(127\.0\.0\.1|localhost|\[::1\])(?::\d{1,5})?$/i.test(host)) {
-      return next(new HttpError(403, 'Only localhost requests are allowed.'));
+
+const localHosts = new Set(["localhost", "127.0.0.1", "::1"]);
+const configuredHosts = (process.env.ALLOWED_HOSTS || "")
+  .split(",")
+  .map(host => host.trim().toLowerCase())
+  .filter(Boolean);
+
+const allowedHosts = new Set([
+  ...localHosts,
+  "meal-budget-server.onrender.com",
+  ...configuredHosts
+]);
+
+app.use((req, res, next) => {
+  res.set("X-Content-Type-Options", "nosniff");
+  res.set("Referrer-Policy", "same-origin");
+
+  const host = String(req.hostname || "").toLowerCase();
+
+  if (!allowedHosts.has(host)) {
+    return next(new HttpError(403, "Host is not allowed."));
+  }
+
+  const origin = req.get("origin");
+  const fetchSite = req.get("sec-fetch-site");
+
+  if (origin) {
+    let originUrl;
+
+    try {
+      originUrl = new URL(origin);
+    } catch {
+      return next(new HttpError(403, "Origin is not allowed."));
     }
-    const origin = req.get('origin');
-    if ((origin && origin !== `http://${host}`) || req.get('sec-fetch-site') === 'cross-site') {
-      return next(new HttpError(403, 'Cross-origin requests are not allowed.'));
+
+    const originHost = originUrl.hostname.toLowerCase();
+    const sameHost = originHost === host;
+    const localFrontend = localHosts.has(originHost);
+
+    if (!sameHost && !localFrontend) {
+      return next(new HttpError(403, "Cross-origin requests are not allowed."));
     }
-    if (req.path.startsWith('/api/')) res.set('Cache-Control', 'no-store');
-    if (req.path.startsWith('/api/') && ['POST', 'PUT', 'PATCH'].includes(req.method)
-        && !req.is('application/json')) {
-      return next(new HttpError(415, 'Use Content-Type: application/json. Send text inside a JSON field.'));
-    }
-    next();
-  });
+
+    res.set("Access-Control-Allow-Origin", origin);
+    res.set("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+    res.set("Access-Control-Allow-Headers", "Content-Type, Accept");
+    res.set("Vary", "Origin");
+  } else if (fetchSite === "cross-site") {
+    return next(new HttpError(403, "Cross-origin requests are not allowed."));
+  }
+
+  if (req.method === "OPTIONS") {
+    return res.status(204).end();
+  }
+
+  if (req.path.startsWith("/api/")) {
+    res.set("Cache-Control", "no-store");
+  }
+
+  if (
+    req.path.startsWith("/api/") &&
+    ["POST", "PUT", "PATCH"].includes(req.method) &&
+    !req.is("application/json")
+  ) {
+    return next(new HttpError(415, "Use Content-Type: application/json."));
+  }
+
+  next();
+});
   app.use(express.json({ limit: '256kb' }));
 
   app.get('/api/health', async (req, res) => {

@@ -27,7 +27,6 @@
 
   <main>
     <section class="page-hero shell">
-      <div class="eyebrow"><span></span> made for campus kitchens</div>
       <h1>Share something <em>worth making.</em></h1>
       <p class="lead">Help another student eat well on a real budget. Add your favorite recipe, dorm-room shortcut, or meal-prep win to the CampusBite community.</p>
     </section>
@@ -38,10 +37,10 @@
         <p class="panel-intro">Keep it practical, affordable, and easy for a student to follow.</p>
         <form class="recipe-form" id="recipe-form" novalidate>
           <div class="field full"><label for="recipe-name">RECIPE NAME</label><input id="recipe-name" name="name" type="text" maxlength="70" placeholder="Microwave mug pizza" required autocomplete="off"></div>
-                     <div class="field full"><label for="nutritionalInformation">NUTRITIONAL INFORMATION</label><textarea id="nutritionalInformation" name="nutritionalInformation" maxlength="5000" placeholder="480 calories, 15g protein" required></textarea></div><div class="field"><label for="cost">ESTIMATED COST <span class="hint">per serving</span></label><input id="cost" name="cost" type="number" min="0" max="999" step="0.01" placeholder="3.50" required autocomplete="off"></div>
-                    <div class="field full"><label for="description">SHORT DESCRIPTION</label><textarea id="description" name="description" maxlength="240" placeholder="What makes this recipe good for college life?" required></textarea></div>
+              <div class="field full"><label for="nutritionalInformation">NUTRITIONAL INFORMATION</label><textarea id="nutritionalInformation" name="nutritionalInformation" maxlength="5000" placeholder="480 calories, 15g protein" required></textarea></div><div class="field"><label for="cost">ESTIMATED COST <span class="hint">per serving</span></label><input id="cost" name="cost" type="number" min="0" max="999" step="0.01" placeholder="3.50" required autocomplete="off"></div>
+                <div class="field full"><label for="description">SHORT DESCRIPTION</label><textarea id="description" name="description" maxlength="240" placeholder="What makes this recipe good for college life?" required></textarea></div>
           <fieldset class="field full list-field"><legend>INGREDIENTS <span class="hint">include quantities when you can</span></legend><div id="ingredients"><div class="list-row"><input name="ingredient" type="text" placeholder="1 tortilla" required autocomplete="off"><button class="remove-row" type="button" aria-label="Remove ingredient">×</button></div><div class="list-row"><input name="ingredient" type="text" placeholder="½ cup shredded cheese" required autocomplete="off"><button class="remove-row" type="button" aria-label="Remove ingredient">×</button></div></div><button class="add-row" type="button" data-list="ingredients" data-placeholder="Another ingredient">+ Add ingredient</button></fieldset>
-                    <div class="form-actions"><button class="button secondary" type="submit">Save recipe →</button><button class="button ghost" type="reset">Clear form</button><p class="status" id="status" role="status">Saved! Your recipe is ready for the community board ✨</p></div>
+                  <div class="form-actions"><button class="button secondary" type="submit">Save recipe →</button><button class="button ghost" type="reset">Clear form</button><p class="status" id="status" role="status">Saved! Your recipe is ready for the community board ✨</p></div>
         </form>
       </div>
 

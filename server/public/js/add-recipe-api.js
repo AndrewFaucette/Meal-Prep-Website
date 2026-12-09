@@ -1,7 +1,8 @@
-/* Replace only the existing bottom <script> block in add-recipe.html with:
- * <script type="module" src="/js/add-recipe-api.js"></script>
- */
-import { createRecipe } from "./api.js";
+/* CampusBite add-recipe page behavior. */
+const apiPromise = import("./api.js").catch(error => {
+  console.error("Recipe API unavailable:", error);
+  return null;
+});
 
 (function () {
   const form = document.getElementById("recipe-form");
@@ -12,17 +13,15 @@ import { createRecipe } from "./api.js";
   const previewCard = document.getElementById("preview-card");
   const fields = {
     name: document.getElementById("recipe-name"),
-    author: document.getElementById("author"),
-    category: document.getElementById("category"),
     cost: document.getElementById("cost"),
-    time: document.getElementById("time"),
-    description: document.getElementById("description")
+    description: document.getElementById("description"),
+    nutritionalInformation: document.getElementById("nutritionalInformation")
   };
   const preview = {
     name: document.getElementById("preview-name"),
-    author: document.getElementById("preview-author"),
     category: document.getElementById("preview-category"),
     cost: document.getElementById("preview-cost"),
+    author: document.getElementById("preview-author"),
     time: document.getElementById("preview-time"),
     description: document.getElementById("preview-description")
   };
@@ -32,30 +31,22 @@ import { createRecipe } from "./api.js";
     previewEmpty.hidden = hasContent;
     previewCard.hidden = !hasContent;
     preview.name.textContent = fields.name.value.trim() || "Recipe name";
-    preview.author.textContent = fields.author.value.trim() || "you";
-    preview.category.textContent = fields.category.value || "Category";
+    preview.category.textContent = "Community";
     preview.cost.textContent = fields.cost.value
-      ? `~$${Number(fields.cost.value).toFixed(2)} / serving`
+      ? "~$" + Number(fields.cost.value).toFixed(2) + " / serving"
       : "~$0 / serving";
-    preview.time.textContent = fields.time.value.trim() || "15 min";
+    preview.author.textContent = "CampusBite";
+    preview.time.textContent = "Recipe";
     preview.description.textContent = fields.description.value.trim()
       || "A short description will appear here.";
   }
 
-  function categoryForApi(value) {
-    const category = String(value || "").toLowerCase();
-    if (category === "quick") return "quick";
-    if (category === "budget-friendly") return "budget";
-    if (category === "vegetarian") return "vegetarian";
-    return "other";
-  }
-
-  function addRow(listId, placeholder) {
+  function addIngredient(placeholder) {
     const row = document.createElement("div");
     row.className = "list-row";
 
     const input = document.createElement("input");
-    input.name = listId === "ingredients" ? "ingredient" : "step";
+    input.name = "ingredient";
     input.type = "text";
     input.placeholder = placeholder;
     input.required = true;
@@ -63,24 +54,21 @@ import { createRecipe } from "./api.js";
     const remove = document.createElement("button");
     remove.className = "remove-row";
     remove.type = "button";
-    remove.setAttribute("aria-label", `Remove ${listId === "ingredients" ? "ingredient" : "step"}`);
+    remove.setAttribute("aria-label", "Remove ingredient");
     remove.textContent = "×";
 
     row.append(input, remove);
-    document.getElementById(listId).append(row);
+    document.getElementById("ingredients").append(row);
   }
 
   Object.values(fields).forEach(field => field.addEventListener("input", updatePreview));
 
-  document.querySelectorAll(".add-row").forEach(button => {
-    button.addEventListener("click", () => {
-      addRow(button.dataset.list, button.dataset.placeholder);
-    });
+  document.querySelectorAll('.add-row[data-list="ingredients"]').forEach(button => {
+    button.addEventListener("click", () => addIngredient(button.dataset.placeholder));
   });
 
   document.addEventListener("click", event => {
     if (!event.target.matches(".remove-row")) return;
-
     const list = event.target.closest("fieldset");
     const rows = list ? list.querySelectorAll(".list-row") : [];
     if (rows.length > 1) event.target.closest(".list-row").remove();
@@ -112,28 +100,32 @@ import { createRecipe } from "./api.js";
         .map(input => input.value.trim())
         .filter(Boolean)
         .join("\n"),
-      nutritionalInformation: "",
+      nutritionalInformation: String(formData.get("nutritionalInformation") || "").trim(),
       description: String(formData.get("description") || "").trim(),
-      instructions: [...form.querySelectorAll('[name="step"]')]
-        .map(input => input.value.trim())
-        .filter(Boolean)
-        .join("\n"),
-      author: String(formData.get("author") || "").trim(),
-      category: categoryForApi(formData.get("category")),
-      time: String(formData.get("time") || "").trim()
+      instructions: "",
+      author: "",
+      category: "other",
+      time: ""
     };
 
     status.textContent = "Saving to the community recipe database...";
     status.style.color = "var(--green)";
     status.classList.add("show");
 
+    const api = await apiPromise;
+    if (!api) {
+      status.textContent = "The recipe database is unavailable.";
+      status.style.color = "var(--coral)";
+      return;
+    }
+
     try {
-      await createRecipe(recipe);
+      await api.createRecipe(recipe);
       localStorage.removeItem("campusBiteDraftRecipe");
       status.textContent = "Saved! Your recipe is ready for the community board ✨";
       form.querySelectorAll(".invalid").forEach(input => input.classList.remove("invalid"));
     } catch (error) {
-      status.textContent = `Could not save recipe: ${error.message}`;
+      status.textContent = "Could not save recipe: " + error.message;
       status.style.color = "var(--coral)";
     }
   });
@@ -145,18 +137,6 @@ import { createRecipe } from "./api.js";
       updatePreview();
     }, 0);
   });
-
-  const saved = localStorage.getItem("campusBiteDraftRecipe");
-  if (saved) {
-    try {
-      const data = JSON.parse(saved);
-      Object.entries(fields).forEach(([key, field]) => {
-        if (data[key] !== undefined) field.value = data[key];
-      });
-    } catch {
-      localStorage.removeItem("campusBiteDraftRecipe");
-    }
-  }
 
   updatePreview();
 })();
